@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use these labs, please cite them as below."
+title: "AI Labs"
+abstract: "Interactive browser-based teaching labs that explain artificial intelligence from zero: fundamentals, machine learning, deep learning, federated learning, reinforcement learning, generative AI, trustworthy AI and AI in medical imaging. English and French."
+type: software
+authors:
+  - given-names: Hussein
+    family-names: Harb
+version: "1.0.0"
+date-released: 2026-12-22
+license: CC-BY-NC-4.0
