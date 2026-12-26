@@ -260,6 +260,9 @@ function vline(c, f, v, col, lab) { ln(c, [[f.X(v), f.Y(f.y0)], [f.X(v), f.Y(f.y
 function blobs(seed, n, cs, sd) { const r = rng(seed), d = []; cs.forEach((m, k) => { for (let i = 0; i < n; i++) d.push([m[0] + gs(r) * sd, m[1] + gs(r) * sd, m[2] != null ? m[2] : k]); }); return d; }
 function moons(seed, n, noise) { const r = rng(seed), d = []; for (let i = 0; i < n; i++) { const t = r() * Math.PI; d.push([Math.cos(t) + gs(r) * noise, Math.sin(t) + gs(r) * noise, 0]); const u = r() * Math.PI; d.push([1 - Math.cos(u) + gs(r) * noise, 0.5 - Math.sin(u) + gs(r) * noise, 1]); } return d; }
 function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hqr(A) { const m = A.length, n = A[0].length, R = A.map(r => r.slice()), V = []; for (let k = 0; k < n; k++) { let nr = 0; for (let i = k; i < m; i++) nr += R[i][k] ** 2; nr = Math.sqrt(nr); const a = R[k][k] > 0 ? -nr : nr, v = Array(m).fill(0); for (let i = k; i < m; i++) v[i] = R[i][k]; v[k] -= a; let vn = 0; for (let i = k; i < m; i++) vn += v[i] ** 2; if (vn > 0) for (let j = k; j < n; j++) { let s = 0; for (let i = k; i < m; i++) s += v[i] * R[i][j]; s *= 2 / vn; for (let i = k; i < m; i++) R[i][j] -= s * v[i]; } V.push([v, vn]); } const Q = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j))); for (let k = n - 1; k >= 0; k--) { const [v, vn] = V[k]; if (!vn) continue; for (let j = 0; j < n; j++) { let s = 0; for (let i = k; i < m; i++) s += v[i] * Q[i][j]; s *= 2 / vn; for (let i = k; i < m; i++) Q[i][j] -= s * v[i]; } } return { Q, R: R.slice(0, n).map(r => r.slice(0, n)) }; }
+// Least squares by Householder QR, without squaring the condition number as the normal equations do; minimum-norm solution when there are fewer points than coefficients.
+function lsqQR(X, y) { const m = X.length, n = X[0].length; if (m >= n) { const { Q, R } = hqr(X), x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = 0; for (let k = 0; k < m; k++) s += Q[k][i] * y[k]; for (let j = i + 1; j < n; j++) s -= R[i][j] * x[j]; x[i] = s / R[i][i]; } return x; } const { Q, R } = hqr(Array.from({ length: n }, (_, j) => X.map(r => r[j]))), z = Array(m).fill(0); for (let i = 0; i < m; i++) { let s = y[i]; for (let k = 0; k < i; k++) s -= R[k][i] * z[k]; z[i] = s / R[i][i]; } return Array.from({ length: n }, (_, j) => Q[j].reduce((a, q, k) => a + q * z[k], 0)); }
 function solve(A, b) { const n = b.length; A = A.map((r, i) => [...r, b[i]]); for (let i = 0; i < n; i++) { let m = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k; [A[i], A[m]] = [A[m], A[i]]; for (let k = i + 1; k < n; k++) { const f = A[k][i] / A[i][i]; for (let j = i; j <= n; j++) A[k][j] -= f * A[i][j]; } } const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = A[i][n]; for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j]; x[i] = s / A[i][i]; } return x; }
 function wrap(c, s, x, y, maxW, lh, col, al, sz, f) { c.font = (f || '') + ' ' + (sz || 11) + 'px "IBM Plex Mono", monospace'; const words = String(s).split(' '); let line = '', n = 0; words.forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { txt(c, line, x, y + n * lh, col, al, sz, f); n++; line = w; } else line = t; }); if (line) { txt(c, line, x, y + n * lh, col, al, sz, f); n++; } return n; }
 function grayImg(c, a, n, x, y, s, col) { const p = s / n; let lo = Infinity, hi = -Infinity; a.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }); const sp = hi - lo || 1; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = (a[j * n + i] - lo) / sp; c.fillStyle = col ? `rgba(${Math.round(255 * v)},${Math.round(180 * v + 40)},${Math.round(90 + 120 * (1 - v))},1)` : `rgb(${Math.round(255 * v)},${Math.round(255 * v)},${Math.round(255 * v)})`; c.fillRect(x + i * p, y + j * p, p + 0.5, p + 0.5); } c.strokeStyle = '#39435a'; c.strokeRect(x + .5, y + .5, s - 1, s - 1); }
@@ -523,7 +526,7 @@ ST.push({
     for (let d = 1; d <= 12; d++) { const c = this.fit(S.tr, d); S.fits[d] = c; S.etr[d] = this.mse2(S.tr, c); S.ete[d] = this.mse2(S.te, c); }
     S.bestTe = Math.min(...S.ete.slice(1));
   },
-  fit(d, deg) { const n = deg + 1, A = Array.from({ length: n }, () => Array(n).fill(0)), b = Array(n).fill(0); d.forEach(p => { const pw = []; for (let i = 0; i < n; i++) pw.push(p[0] ** i); for (let i = 0; i < n; i++) { b[i] += pw[i] * p[1]; for (let j = 0; j < n; j++) A[i][j] += pw[i] * pw[j]; } }); for (let i = 0; i < n; i++) A[i][i] += 1e-7; return solve(A, b); },
+  fit(d, deg) { return lsqQR(d.map(p => Array.from({ length: deg + 1 }, (_, i) => p[0] ** i)), d.map(p => p[1])); },
   ev(c, x) { return c.reduce((a, v, i) => a + v * x ** i, 0); },
   mse2(d, c) { return d.reduce((a, p) => a + (this.ev(c, p[0]) - p[1]) ** 2, 0) / d.length; },
   draw(c, W, H, S) {
@@ -653,7 +656,7 @@ ST.push({
   p: [{ k: 'k', l: ['Clusters k', 'Groupes k'], min: 1, max: 6, step: 1, v: 2, re: 1 }],
   b: [{ k: 'step', l: ['One step', 'Un pas'] }, { k: 'run', l: ['Run to convergence', 'Jusqu’à convergence'] }, { k: 'reset', l: ['New start', 'Nouveau départ'] }],
   init(S) {
-    if (!S.d) { S.d = blobs(31, 40, [[-2, -1.5], [2, -1.5], [-1.5, 1.8], [2, 1.6]], 0.55); S.elbow = []; for (let k = 1; k <= 6; k++) { let b = 1e9; for (let s = 0; s < 6; s++) { const m = this.fresh(S.d, k, 100 + s); for (let i = 0; i < 30; i++) this.iter(S.d, m); b = Math.min(b, this.inertia(S.d, m)); } S.elbow[k] = b; } S.seed = 1; }
+    if (!S.d) { S.d = blobs(31, 40, [[-2, -1.5], [2, -1.5], [-1.5, 1.8], [2, 1.6]], 0.55); S.elbow = []; for (let k = 1; k <= 6; k++) { let b = 1e9; for (let s = 0; s < 40; s++) { const m = this.fresh(S.d, k, 100 + s); for (let i = 0; i < 100; i++) this.iter(S.d, m); b = Math.min(b, this.inertia(S.d, m)); } S.elbow[k] = b; } S.seed = 1; }
     S.m = this.fresh(S.d, S.k, S.seed); S.it = 0; S.conv = false; S.run = false;
   },
   fresh(d, k, seed) { const r = rng(seed), c = []; while (c.length < k) { const p = d[Math.floor(r() * d.length)]; c.push([p[0], p[1]]); } return { c, a: d.map(() => -1) }; },
@@ -904,11 +907,11 @@ ST.push({
   init(S) {
     S.sd = S.sd || 1; const r0 = rng(81), f = x => Math.sin(2.4 * x) + 0.4 * x * x; S.d = []; for (let i = 0; i < 40; i++) { const x = -1 + 2 * r0(); S.d.push([x, f(x) + gs(r0) * 0.3]); }
     S.big = []; for (let i = 0; i < 600; i++) { const x = -1 + 2 * r0(); S.big.push([x, f(x) + gs(r0) * 0.3]); }
-    S.truth = []; for (let D = 1; D <= 10; D++) S.truth[D] = mseOf(S.big, ridgeFit(S.d, D, 1e-9));
+    S.truth = []; for (let D = 1; D <= 10; D++) S.truth[D] = mseOf(S.big, lsqQR(S.d.map(p => polyRow(p[0], D)), S.d.map(p => p[1])));
     S.trueBest = Math.min(...S.truth.slice(1));
     const r = rng(600 + S.sd), idx = shuffle(S.d.map((_, i) => i), r), K = [1, 5, 10][S.meth]; S.fold = new Array(40).fill(0);
     if (S.meth === 0) idx.forEach((i, j) => S.fold[i] = j < 8 ? 1 : 0); else idx.forEach((i, j) => S.fold[i] = j % K);
-    S.est = []; for (let D = 1; D <= 10; D++) { let e = 0, n = 0; for (let k = 0; k < (S.meth ? K : 1); k++) { const val = S.meth ? k : 1, tr = S.d.filter((_, i) => S.fold[i] !== val), te = S.d.filter((_, i) => S.fold[i] === val); const w = ridgeFit(tr, D, 1e-9); e += te.reduce((a, p) => a + (polyVal(w, p[0]) - p[1]) ** 2, 0); n += te.length; } S.est[D] = e / n; }
+    S.est = []; for (let D = 1; D <= 10; D++) { let e = 0, n = 0; for (let k = 0; k < (S.meth ? K : 1); k++) { const val = S.meth ? k : 1, tr = S.d.filter((_, i) => S.fold[i] !== val), te = S.d.filter((_, i) => S.fold[i] === val); const w = lsqQR(tr.map(p => polyRow(p[0], D)), tr.map(p => p[1])); e += te.reduce((a, p) => a + (polyVal(w, p[0]) - p[1]) ** 2, 0); n += te.length; } S.est[D] = e / n; }
     S.pick = 1; for (let D = 2; D <= 10; D++) if (S.est[D] < S.est[S.pick]) S.pick = D;
     S.picks = S.picks || [[], [], []]; S.picks[S.meth].push(S.pick);
     if (S.meth === 0 && new Set(S.picks[0]).size >= 3) S.f.unstable = 1; if (S.meth && S.truth[S.pick] <= 1.25 * S.trueBest) S.f.good = 1;
