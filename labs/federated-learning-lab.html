@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="author" content="Hussein Harb, PhD">
+<meta name="author" content="Hussein Harb, PhD; Shakib Youssef, Eng.">
 <!-- Copyright 2026 Hussein Harb, PhD. Licence: CC BY-NC 4.0. For education only. -->
 <title>Federated Learning Lab</title>
 <meta name="description" content="Interactive teaching lab on federated learning across hospitals: federated averaging, non-IID data and client drift, FedProx, differential privacy, gradient leakage attacks, secure aggregation, poisoned clients and robust aggregation, update compression and personalisation. Live simulations, criteria, bench notes, quizzes, find-the-error drill and timed exam, English and French.">
@@ -193,7 +193,7 @@ footer { border-top: 1px solid var(--line); background: var(--deck); padding: 14
 </div>
 <footer>
   <span data-t="foot1">Simulations for teaching. Models and numbers are simplified and illustrative, not clinical tools.</span>
-  <span><span data-t="foot2">By Hussein Harb, PhD · CC BY-NC 4.0 · For education only.</span> <a id="fNext" href="reinforcement-learning-lab.html"></a></span>
+  <span><span data-t="foot2">By Hussein Harb, PhD and Shakib Youssef, Eng. · CC BY-NC 4.0 · For education only.</span> <a id="fNext" href="reinforcement-learning-lab.html"></a></span>
 </footer>
 <script>
 {
@@ -894,7 +894,7 @@ const T = {
   station: ['Station', 'Station'], lane: ['Lane', 'Parcours'], passed: ['Passed', 'Réussies'], learn: ['Learn', 'Apprendre'], err: ['Find the error', 'Trouver l’erreur'], exam: ['Exam', 'Examen'], theme: ['Light / dark', 'Clair / sombre'],
   critH: ['Criteria', 'Critères'], passMsg: ['Station passed. Every criterion is green.', 'Station réussie. Tous les critères sont au vert.'], prev: ['← Previous', '← Précédente'], next: ['Next →', 'Suivante →'],
   notesH: ['Bench notes', 'Notes de banc'], foot1: ['Simulations for teaching. Models and numbers are simplified and illustrative, not clinical tools.', 'Simulations pédagogiques. Modèles et chiffres simplifiés et illustratifs, pas des outils cliniques.'],
-  foot2: ['By Hussein Harb, PhD · CC BY-NC 4.0 · For education only.', 'Par Hussein Harb, PhD · CC BY-NC 4.0 · Usage pédagogique uniquement.'], edu: ['For education only, not for clinical use', 'Usage pédagogique, non clinique'], hub: ['All AI labs', 'Tous les labos d’IA'],
+  foot2: ['By Hussein Harb, PhD and Shakib Youssef, Eng. · CC BY-NC 4.0 · For education only.', 'Par Hussein Harb, PhD et Shakib Youssef, Ing. · CC BY-NC 4.0 · Usage pédagogique uniquement.'], edu: ['For education only, not for clinical use', 'Usage pédagogique, non clinique'], hub: ['All AI labs', 'Tous les labos d’IA'],
   tryL: ['Try: ', 'À essayer : '], runsH: ['Guided runs', 'Essais guidés'], runsSub: ['each run sets up the bench and starts it', 'chaque essai prépare le banc et le lance'], runW: ['What to watch', 'À observer'], runWhy: ['Why', 'Pourquoi'], quizH: ['Check yourself', 'Vérifiez-vous'], srcL: ['Sources: ', 'Sources : '],
   errIntro: ['Something is set wrong on this bench. What is the fault?', 'Un réglage est faux sur ce banc. Quel est le défaut ?'], errFix: ['Right. Now fix it: change the settings until every criterion is green.', 'Exact. Corrigez maintenant : changez les réglages jusqu’à ce que tous les critères soient au vert.'],
   errWrong: ['Not quite. Look at the readouts and try again.', 'Pas tout à fait. Regardez les mesures et réessayez.'], errDone: ['Fault found and fixed.', 'Défaut trouvé et corrigé.'], errNext: ['Next case', 'Cas suivant'], errScore: ['Cases solved', 'Cas résolus'],
@@ -915,7 +915,7 @@ function renderRail() {
   let h = '', last = -1;
   ST.forEach((s, i) => { if (s.lane !== last) { last = s.lane; const n = ST.filter(x => x.lane === s.lane), ok = n.filter(x => passed[x.id]).length; h += `<div class="lane"><span>${esc(L(LANES[s.lane]))}</span><span>${ok}/${n.length}</span></div>`; }
     h += `<button class="stb" data-i="${i}" aria-current="${i === cur}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(L(s.t))}</span><span class="d${passed[s.id] ? ' on' : ''}"></span></button>`; });
-  $('rail').innerHTML = `<div id="eduNote">Hussein Harb, PhD<br>${esc(L(T.edu))}</div>` + h;
+  $('rail').innerHTML = `<div id="eduNote">Hussein Harb, PhD<br>Shakib Youssef, ${L(['Eng.', 'Ing.'])}<br>${esc(L(T.edu))}</div>` + h;
   $('sPass').textContent = Object.keys(passed).filter(k => ids().includes(k)).length + ' / ' + ST.length;
 }
 function load(i, preset) {
