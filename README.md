@@ -2,7 +2,7 @@
 
 Free interactive labs that explain artificial intelligence from zero, for students in health and science. Change a setting and watch the model learn. Everything runs in the browser, in English and French, with nothing to install.
 
-By **Hussein Harb, PhD**
+By **Hussein Harb, PhD** and **Shakib Youssef, Eng.**
 
 Pour la version française, ouvrez le site et choisissez « Français ».
 
@@ -49,6 +49,6 @@ Open the **Issues** tab and say which lab, which station, what you saw and what 
 
 You may share and adapt them for non-commercial use, with credit ([CC BY-NC 4.0](LICENSE)).
 
-Suggested credit: Hussein Harb, PhD. *AI Labs*, 2026. GitHub's "Cite this repository" button gives a ready-made reference.
+Suggested credit: Hussein Harb, PhD, and Shakib Youssef, Eng. *AI Labs*, 2026. GitHub's "Cite this repository" button gives a ready-made reference.
 
 See also [Medical Imaging Labs](https://harbhussein.github.io/medical-imaging-labs/) and [Medical Physics Labs](https://harbhussein.github.io/medical-physics-labs/).
