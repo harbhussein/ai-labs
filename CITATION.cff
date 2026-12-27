@@ -6,6 +6,11 @@ type: software
 authors:
   - given-names: Hussein
     family-names: Harb
-version: "1.0.0"
-date-released: 2026-12-22
+  - given-names: Shakib
+    family-names: Youssef
+    affiliation: "Univ Brest, LaTIM, INSERM UMR 1101"
+    email: shakib.youssef@univ-brest.fr
+    orcid: "https://orcid.org/0009-0004-6450-2672"
+version: "1.0.1"
+date-released: 2026-12-26
 license: CC-BY-NC-4.0
