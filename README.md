@@ -33,10 +33,6 @@ Pour la version française, ouvrez le site et choisissez « Français ».
 
 ![Medical Imaging AI Lab: segmentation from a prompt](images/medical-imaging-ai-lab.jpg)
 
-## Use a lab offline
-
-Each lab is a single HTML file. Download it from the website, or from the `labs` folder here, and open it in Chrome, Edge, Firefox or Safari. No connection is needed. Progress is kept in the browser you use.
-
 ## For education only
 
 Do not use these labs for clinical decisions, or to judge, buy or validate a medical AI product. The models are small and simplified, and the data, patients and images are simulated. Some stations imitate a trained network instead of running one; their notes say so. Facts about regulation and trials date from 2026. Sources are listed in each lab under "Bench notes".
